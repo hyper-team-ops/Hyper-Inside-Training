@@ -1,3 +1,4 @@
+import {networkPractice} from "./network-practice.js";
 import {modules, practice} from "./content.js";
 import {labs as networkingLabs, renderLab} from "./labs.js";
 import {networkingNotes} from "./networking-notes.js";
@@ -95,12 +96,12 @@ function portalDiagram() {
   return `<figure class="portal-diagram">
     <div class="diagram-label">كيف بيوصل الملف؟</div>
     <div class="diagram-source"><strong>متصفح الطالب</strong><span lang="en" dir="ltr">Client</span></div>
-    <div class="diagram-switch">سويتش LAN</div>
+    <div class="diagram-switch">TP-Link · سويتش LAN</div>
     <div class="diagram-branches">
-      <div><span>طلب البحث</span><strong>لابتوب المكتب</strong><small>واجهة البوابة وفهرس البحث<br><bdi>${portalAddress}</bdi></small></div>
-      <div><span>طلب الملف</span><strong>خادم الأرشيف NAS</strong><small>تنزيل مباشر · HTTP للقراءة فقط</small></div>
+      <div><span>طلب البحث</span><strong>لابتوب المكتب</strong><small>الواجهة وفهرس البحث<br><bdi>${office.laptop}</bdi></small></div>
+      <div><span>تنزيل مباشر · HTTP</span><strong>NAS الكورسات · <bdi>${office.courses}</bdi></strong><small>NAS البرامج · <bdi>${office.programs}</bdi></small></div>
     </div>
-    <figcaption>البحث والتنزيل مساران محليان عبر السويتش. الملف بينزل مباشرة من NAS. العنوان بالرسم مثال تعليمي.</figcaption>
+    <figcaption>البحث والتنزيل هون ضمن LAN. ظهور نتيجة البحث ما بيضمن توفر الملف.</figcaption>
   </figure>`;
 }
 function home() {
@@ -146,16 +147,16 @@ function lessonVisual(module) {
   if(!module.visual) return portalDiagram();
   if(Array.isArray(module.visual) && !module.visual.length) return "";
   if(module.visual==="office") return `<figure class="sequence">
-    <ol><li>راوتر الشبكة الخارجية <bdi>${office.university}</bdi> <span aria-hidden="true">←</span></li>
-      <li>نقطة ربط سلكية <span aria-hidden="true">←</span></li>
-      <li>راوتر LAN <span aria-hidden="true">←</span></li>
-      <li>سويتش LAN Gigabit</li></ol>
+    <ol><li>راوتر الجامعة <bdi>${office.university}</bdi> <span aria-hidden="true">←</span></li>
+      <li>Netgear Access Point <span aria-hidden="true">←</span></li>
+      <li>D-Link <span aria-hidden="true">←</span></li>
+      <li>سويتش TP-Link Gigabit</li></ol>
     <div class="comparison office-devices"><dl>
       <div><dt>لابتوب المكتب</dt><dd><bdi>${office.laptop}</bdi></dd></div>
       <div><dt>NAS الكورسات</dt><dd><bdi>${office.courses}</bdi></dd></div>
       <div><dt>NAS البرامج</dt><dd><bdi>${office.programs}</bdi></dd></div>
       <div><dt>أجهزة الطلاب</dt><dd><bdi>DHCP</bdi></dd></div>
-    </dl></div><figcaption>مثال افتراضي، وكل الوصلات Ethernet. أجهزة المكتب والطلاب موصولة بالسويتش ضمن <bdi>${office.lan}</bdi>. بوابة LAN على راوتر LAN هي <bdi>${office.gateway}</bdi>.</figcaption>
+    </dl></div><figcaption>كل الوصلات Ethernet. أجهزة المكتب والطلاب موصولة بالسويتش ضمن <bdi>${office.lan}</bdi>. بوابة LAN على D-Link هي <bdi>${office.gateway}</bdi>.</figcaption>
   </figure>`;
   if(module.visual==="raid") return `<figure class="sequence raid-figure">
     <svg viewBox="0 0 600 110" role="img" aria-labelledby="raid-figure-label">
@@ -191,6 +192,24 @@ function concept(c) {
     ${core}<details class="check"><summary>اختبر فهمك · ${c.question}</summary><p>${c.answer}</p></details></section>`;
 }
 
+function troubleshootingDiscussion() {
+  return `<section class="lesson-outline" aria-labelledby="discussion-title">
+    <h2 id="discussion-title">نقاش عملي · 7 دقايق قبل الاستراحة</h2>
+    <p>كبل Ethernet موصول باللابتوب، بس الشبكة ما عم تشتغل. شو أول فحص؟ اختاروا فحص واحد بكل مرة وسجّلوا شو تغيّر. خلّوا إعادة التشغيل وتغيير الإعدادات للفحص المخوّل عند الحاجة.</p>
+    <ol>${networkPractice.map(([title,reason])=>`<li><details class="check"><summary>${title}</summary><p>${reason}</p></details></li>`).join("")}</ol>
+    <details class="check"><summary>اللمبة شغّالة بس الجهاز ما أخد عنوان. شو بتفحص تالي؟</summary><p>افحص IP وDHCP قبل الإنترنت وDNS. إذا جهاز تاني موصول بنفس السويتش أخد عنوان، قارن وضع البطاقة والكبل والمنفذ بالجهاز المتأثر.</p></details>
+    <details class="check"><summary>واجهة البوابة فتحت والموقع الخارجي ما فتح. وين ضاق نطاق العطل؟</summary><p>المسار إلى اللابتوب شغّال. بعدها افصل فحص البوابة والاتصال الخارجي عن فحص DNS لمعرفة وين وقف الطلب.</p></details>
+  </section>`;
+}
+function portalExercise() {
+  return `<section class="lesson-outline" aria-labelledby="portal-exercise-title">
+    <h2 id="portal-exercise-title">جرّب بوابة الملفات</h2><p>ابحث عن <bdi>Python</bdi> واتبع اقتراحاً. بدّل لغة الواجهة وافتح المجلد نفسه. جرّب تنزيل ملف من كل أرشيف، وبعدين بدّل حالة الإنترنت، وNAS الكورسات، والملف المفقود.</p>
+    <p><a class="button" href="./portal-training/" target="_blank" rel="noopener">افتح المحاكي بتبويب مستقل</a></p>
+    <iframe title="محاكي بوابة الملفات المحلية" src="./portal-training/" loading="lazy"
+      sandbox="allow-scripts allow-same-origin allow-downloads" referrerpolicy="no-referrer" class="portal-training-frame"></iframe>
+  </section>`;
+}
+
 function lesson(course,i) {
   const module=course.lessons[i];
   const done=progressByCourse.get(course.id).has(i);
@@ -204,6 +223,8 @@ function lesson(course,i) {
     ${labLinks(module.labs)}
     <h2>أساسي للقاء</h2>
     <div class="concept-list">${module.concepts.map(concept).join("")}</div>
+    ${course.id==="session-01"&&i===2?troubleshootingDiscussion():""}
+    ${course.id==="session-02"&&i===7?portalExercise():""}
     <section class="callout lesson-outline"><h2>خُلاصة الوحدة</h2><p>${module.takeaway}</p></section>
     <div class="actions lesson-end"><button type="button" class="primary" id="complete" aria-pressed="${done}">${done?"إلغاء علامة الإكمال":"علّم الوحدة كمكتملة"}</button>
     ${i+1<course.lessons.length ? link(`${course.id}/module-${i+2}`,"الوحدة التالية"):link(`assessments/${course.id}`,"ابدأ الأسئلة التدريبية")}</div>

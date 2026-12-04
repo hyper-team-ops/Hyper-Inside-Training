@@ -1,12 +1,12 @@
-// Fictional topology using IPv4 documentation ranges (RFC 5737).
+// User-confirmed office topology. External Internet and ZeroTier paths are illustrative.
 export const officeNetwork = {
-  university: "198.51.100.0/24",
-  lan: "192.0.2.0/24",
+  university: "172.20.16.x",
+  lan: "192.168.0.0/24",
   mask: "255.255.255.0",
-  gateway: "192.0.2.1",
-  laptop: "192.0.2.20",
-  courses: "192.0.2.30",
-  programs: "192.0.2.31",
+  gateway: "192.168.0.1",
+  laptop: "192.168.0.90",
+  courses: "192.168.0.91",
+  programs: "192.168.0.92",
 };
 
 export const portalAddress = `http://${officeNetwork.laptop}`;
