@@ -1,5 +1,4 @@
-import {learnerLessons} from "./learner-content.js?v=20261204-internal";
-import {networkPractice} from "./network-practice.js";
+import {learnerLessons} from "./learner-content.js?v=20261205-pedagogy";
 import {modules, practice} from "./content.js";
 import {labs as networkingLabs, renderLab} from "./labs.js";
 import {networkingNotes} from "./networking-notes.js";
@@ -149,15 +148,6 @@ function labLinks(ids) {
   }).join("")}</ul></div>`;
 }
 
-function troubleshootingDiscussion() {
-  return `<section class="lesson-outline" aria-labelledby="discussion-title">
-    <h2 id="discussion-title">نقاش عملي · 7 دقايق قبل الاستراحة</h2>
-    <p>كبل Ethernet موصول باللابتوب، بس الشبكة ما عم تشتغل. شو أول فحص؟ اختاروا فحص واحد بكل مرة وسجّلوا شو تغيّر. خلّوا إعادة التشغيل وتغيير الإعدادات للفحص المخوّل عند الحاجة.</p>
-    <ol>${networkPractice.map(([title,reason])=>`<li><details class="check"><summary>${title}</summary><p>${reason}</p></details></li>`).join("")}</ol>
-    <details class="check"><summary>اللمبة شغّالة بس الجهاز ما أخد عنوان. شو بتفحص تالي؟</summary><p>افحص IP وDHCP قبل الإنترنت وDNS. إذا جهاز تاني موصول بنفس السويتش أخد عنوان، قارن وضع البطاقة والكبل والمنفذ بالجهاز المتأثر.</p></details>
-    <details class="check"><summary>واجهة البوابة فتحت والموقع الخارجي ما فتح. وين ضاق نطاق العطل؟</summary><p>المسار إلى اللابتوب شغّال. بعدها افصل فحص البوابة والاتصال الخارجي عن فحص DNS لمعرفة وين وقف الطلب.</p></details>
-  </section>`;
-}
 function portalExercise() {
   return `<section class="lesson-outline" aria-labelledby="portal-exercise-title">
     <h2 id="portal-exercise-title">جرّب بوابة الملفات</h2><p>ابحث عن <bdi>Python</bdi> واتبع اقتراحاً. بدّل لغة الواجهة وافتح المجلد نفسه. جرّب تنزيل ملف من كل أرشيف، وبعدين بدّل حالة الإنترنت، وNAS الكورسات، والملف المفقود.</p>
@@ -165,6 +155,13 @@ function portalExercise() {
     <iframe title="محاكي بوابة الملفات المحلية" src="${portalUrl}" loading="lazy"
       sandbox="allow-scripts allow-same-origin allow-downloads" referrerpolicy="no-referrer" class="portal-training-frame"></iframe>
   </section>`;
+}
+
+for (const course of courses) {
+  course.lessons = course.lessons.map((module, i) => ({
+    ...module, title: learnerLessons[course.number][i].label,
+    english: learnerLessons[course.number][i].english || module.english,
+  }));
 }
 
 function lesson(course,i) {
@@ -176,10 +173,9 @@ function lesson(course,i) {
     ${course.lessons.map((m,j)=>`<a href="#${course.id}/module-${j+1}" ${i===j?'aria-current="page"':""}>${j+1}. ${m.title}</a>`).join("")}
     </aside><article>
     ${heading(rewritten.title,"",module.english)}
-    ${labLinks(module.labs)}
     <div class="learner-copy">${rewritten.html}</div>
-    ${course.id==="session-01"&&i===2?troubleshootingDiscussion():""}
     ${course.id==="session-02"&&i===7?portalExercise():""}
+    ${rewritten.recap? `<section class="learner-copy"><h2>مراجعة الجلسة</h2>${rewritten.recap}</section>` : ""}
     <div class="actions lesson-end"><button type="button" class="primary" id="complete" aria-pressed="${done}">${done?"إلغاء علامة الإكمال":"علّم الوحدة كمكتملة"}</button>
     ${i+1<course.lessons.length ? link(`${course.id}/module-${i+2}`,"الوحدة التالية"):link(`assessments/${course.id}`,"ابدأ الأسئلة التدريبية")}</div>
     <div id="lesson-progress" aria-live="polite">${progress(course)}</div>

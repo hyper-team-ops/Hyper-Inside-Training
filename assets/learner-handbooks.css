@@ -30,3 +30,10 @@
 .study-example-run .study-photo { margin:0; padding:0 0 .45em; }
 .code-pair { display:grid; gap:.45em; grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr)); }
 .study-state-pair td[colspan="3"] .study-photo { margin:.45em auto .65em; }
+
+.learner-copy .study-detail { margin-block: 1rem; padding-block: .6rem; padding-inline: .9rem; border-inline-start: .2rem solid #e2a425; }
+.learner-copy .study-detail > summary { cursor: pointer; font-weight: 700; }
+.learner-copy .study-detail > :last-child { margin-block-end: 0; }
+.study-example { margin-block: 1rem; }
+.study-example p { margin-block-start: .4rem; }
+@media print { .learner-copy .study-enlarge { display: none; } }
