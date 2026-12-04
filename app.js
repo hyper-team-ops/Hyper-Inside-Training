@@ -6,7 +6,7 @@ import {deploymentLabs, renderDeploymentLab} from "./deployment-labs.js";
 import {officeNetwork as office, portalAddress} from "./office-network.js";
 import {ecosystemModules, ecosystemPractice, finalPractice} from "./ecosystem.js";
 import {ecosystemLabs, renderEcosystemLab} from "./ecosystem-labs.js";
-import {assessmentUrl, sessionAssessmentUrls, finalAssessmentUrl} from "./config.js";
+import {assessmentUrl, sessionAssessmentUrls, finalAssessmentUrl} from "./config.js?v=20261204";
 
 const main = document.querySelector("#main");
 const navigation = document.querySelector("#navigation");
