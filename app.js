@@ -100,7 +100,7 @@ function portalDiagram() {
       <div><span>طلب البحث</span><strong>لابتوب المكتب</strong><small>واجهة البوابة وفهرس البحث<br><bdi>${portalAddress}</bdi></small></div>
       <div><span>طلب الملف</span><strong>خادم الأرشيف NAS</strong><small>تنزيل مباشر · HTTP للقراءة فقط</small></div>
     </div>
-    <figcaption>البحث والتنزيل مساران محليان عبر السويتش. الملف بينزل مباشرة من NAS.</figcaption>
+    <figcaption>البحث والتنزيل مساران محليان عبر السويتش. الملف بينزل مباشرة من NAS. العنوان بالرسم مثال تعليمي.</figcaption>
   </figure>`;
 }
 function home() {
