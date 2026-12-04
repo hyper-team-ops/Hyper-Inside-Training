@@ -30,17 +30,19 @@ const session02Labs = [...deploymentLabs, [
 const labs = [...networkingLabs, ...session02Labs, ...ecosystemLabs];
 const labHref = ([key, , , href]) => href ?? `#labs/${key}`;
 const labRenderers = {...renderLab, ...renderDeploymentLab, ...renderEcosystemLab};
+// Order the existing practice items with the lesson sequence. Scores use each item's original key.
+const sequence = (questions, order) => order.map(index => questions[index]);
 const courses = [
   {id:"session-01", label:"الجلسة الأولى", number:"01",
     lessons:modules.map((module,i)=>({...module,...networkingNotes[i]})),
-    practice, labs:networkingLabs,
+    practice:sequence(practice,[1,8,2,10,11,9,0,3,12,13,4,5,6,7]), labs:networkingLabs,
     // Keep reading the existing key and the existing module indices.
     progressKey:"hyper-inside-training:v1:progress"},
   {id:"session-02", label:"الجلسة الثانية", number:"02",
-    lessons:deploymentModules, practice:deploymentPractice, labs:session02Labs,
+    lessons:deploymentModules, practice:sequence(deploymentPractice,[0,1,2,8,3,4,5,6,7,9,10]), labs:session02Labs,
     progressKey:"hyper-inside-training:v1:progress:session-02"},
   {id:"session-03", label:"الجلسة الثالثة", number:"03",
-    lessons:ecosystemModules, practice:ecosystemPractice, labs:ecosystemLabs,
+    lessons:ecosystemModules, practice:sequence(ecosystemPractice,[0,1,2,3,4,10,11,5,6,7,8,9]), labs:ecosystemLabs,
     progressKey:"hyper-inside-training:v1:progress:session-03"},
 ];
 
