@@ -1,3 +1,4 @@
+import {learnerLessons} from "./learner-content.js";
 import {networkPractice} from "./network-practice.js";
 import {modules, practice} from "./content.js";
 import {labs as networkingLabs, renderLab} from "./labs.js";
@@ -148,55 +149,6 @@ function labLinks(ids) {
   }).join("")}</ul></div>`;
 }
 
-function lessonVisual(module) {
-  if(!module.visual) return portalDiagram();
-  if(Array.isArray(module.visual) && !module.visual.length) return "";
-  if(module.visual==="office") return `<figure class="sequence">
-    <ol><li>راوتر الجامعة <bdi>${office.university}</bdi> <span aria-hidden="true">←</span></li>
-      <li>Netgear Access Point <span aria-hidden="true">←</span></li>
-      <li>D-Link <span aria-hidden="true">←</span></li>
-      <li>سويتش TP-Link Gigabit</li></ol>
-    <div class="comparison office-devices"><dl>
-      <div><dt>لابتوب المكتب</dt><dd><bdi>${office.laptop}</bdi></dd></div>
-      <div><dt>NAS الكورسات</dt><dd><bdi>${office.courses}</bdi></dd></div>
-      <div><dt>NAS البرامج</dt><dd><bdi>${office.programs}</bdi></dd></div>
-      <div><dt>أجهزة الطلاب</dt><dd><bdi>DHCP</bdi></dd></div>
-    </dl></div><figcaption>كل الوصلات Ethernet. أجهزة المكتب والطلاب موصولة بالسويتش ضمن <bdi>${office.lan}</bdi>. بوابة LAN على D-Link هي <bdi>${office.gateway}</bdi>.</figcaption>
-  </figure>`;
-  if(module.visual==="raid") return `<figure class="sequence raid-figure">
-    <svg viewBox="0 0 600 110" role="img" aria-labelledby="raid-figure-label">
-      <title id="raid-figure-label">الملف A في قرصي المرآة، ونسخة أمس على وسيط مستقل خارج المصفوفة</title>
-      <rect class="array-group" x="286" y="5" width="308" height="100" rx="14"/>
-      <rect class="current" x="300" y="17" width="128" height="76" rx="10"/>
-      <rect class="current" x="452" y="17" width="128" height="76" rx="10"/>
-      <rect class="snapshot" x="11" y="17" width="213" height="76" rx="10"/>
-      <text x="516" y="47">A</text><text x="516" y="73">قرص ١</text>
-      <text x="364" y="47">A</text><text x="364" y="73">قرص ٢</text>
-      <text x="118" y="47">A</text><text x="118" y="73">نسخة أمس</text>
-    </svg><figcaption>رسم توضيحي. القرصان داخل مرآة RAID 1. نسخة أمس على وسيط مستقل خارج المصفوفة.</figcaption>
-  </figure>`;
-  return `<figure class="sequence"><ol>${module.visual.map((step,i)=>`<li>${step}${i<module.visual.length-1?'<span aria-hidden="true"> ←</span>':""}</li>`).join("")}</ol>
-    <figcaption>رسم توضيحي · ${module.title}</figcaption></figure>`;
-}
-
-function comparison(items) {
-  if(!items) return "";
-  const [title,examples]=items;
-  return `<figure class="comparison"><h2>${title}</h2><dl>${examples.map(([name,description])=>
-    `<div><dt>${name}</dt><dd>${description}</dd></div>`).join("")}</dl></figure>`;
-}
-
-function concept(c) {
-  const core=c.how ? `<dl class="concept-copy"><div><dt>شو هو؟</dt><dd>${c.what}.</dd></div>
-    <div><dt>ليش مهم؟</dt><dd>${c.why}.</dd></div>
-    <div><dt>كيف بيشتغل؟</dt><dd>${c.how}.</dd></div>
-    <div><dt>بـHyperTeam</dt><dd>${c.team}.</dd></div></dl>
-    <details><summary>تعلّم ذاتي · عطل ومثال</summary><p><strong>لما يتعطل</strong> ${c.failure}.</p><p><strong>مثال</strong> ${c.example}.</p></details>`
-    : `<p>${c.what}</p><p class="note"><strong>مثال</strong> ${c.example}</p>`;
-  return `<section class="concept"><h3>${c.title}</h3><p class="english">${en(c.term)}</p>
-    ${core}<details class="check"><summary>اختبر فهمك · ${c.question}</summary><p>${c.answer}</p></details></section>`;
-}
-
 function troubleshootingDiscussion() {
   return `<section class="lesson-outline" aria-labelledby="discussion-title">
     <h2 id="discussion-title">نقاش عملي · 7 دقايق قبل الاستراحة</h2>
@@ -217,20 +169,17 @@ function portalExercise() {
 
 function lesson(course,i) {
   const module=course.lessons[i];
+  const rewritten=learnerLessons[course.number][i];
   const done=progressByCourse.get(course.id).has(i);
   return `<div class="lesson-layout"><aside class="lesson-nav" aria-label="وحدات ${course.label}">
     <a href="#${course.id}">نظرة عامة على الجلسة</a>
     ${course.lessons.map((m,j)=>`<a href="#${course.id}/module-${j+1}" ${i===j?'aria-current="page"':""}>${j+1}. ${m.title}</a>`).join("")}
     </aside><article>
-    ${heading(module.title,module.intro,module.english)}
-    ${lessonVisual(module)}
-    ${comparison(module.comparison)}
+    ${heading(rewritten.title,"",module.english)}
     ${labLinks(module.labs)}
-    <h2>أساسي للقاء</h2>
-    <div class="concept-list">${module.concepts.map(concept).join("")}</div>
+    <div class="learner-copy">${rewritten.html}</div>
     ${course.id==="session-01"&&i===2?troubleshootingDiscussion():""}
     ${course.id==="session-02"&&i===7?portalExercise():""}
-    <section class="callout lesson-outline"><h2>خُلاصة الوحدة</h2><p>${module.takeaway}</p></section>
     <div class="actions lesson-end"><button type="button" class="primary" id="complete" aria-pressed="${done}">${done?"إلغاء علامة الإكمال":"علّم الوحدة كمكتملة"}</button>
     ${i+1<course.lessons.length ? link(`${course.id}/module-${i+2}`,"الوحدة التالية"):link(`assessments/${course.id}`,"ابدأ الأسئلة التدريبية")}</div>
     <div id="lesson-progress" aria-live="polite">${progress(course)}</div>
