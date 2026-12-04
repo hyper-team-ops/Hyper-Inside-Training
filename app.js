@@ -19,11 +19,16 @@ const sections = [
 ];
 const sessions = [
   ["session-01","البنية التحتية والشبكات","Infrastructure & Networking","سبع وحدات، أربعة مختبرات وأسئلة تدريبية."],
-  ["session-02","التجهيز والأرشفة","Deployment & Archiving","ثماني وحدات، أربعة مختبرات وأسئلة تدريبية."],
+  ["session-02","التجهيز والأرشفة","Deployment & Archiving","ثماني وحدات، خمسة مختبرات وأسئلة تدريبية."],
   ["session-03","الخدمات الرقمية والأتمتة والأمان","Digital Ecosystem, Automation & Security","تسع وحدات، أربعة مختبرات وتقييم شامل."],
 ];
 
-const labs = [...networkingLabs, ...deploymentLabs, ...ecosystemLabs];
+const portalUrl = "./portal-training/";
+const session02Labs = [...deploymentLabs, [
+  "portal", "محاكي بوابة الملفات المحلية", "جرّب البحث وتصفح المجلدات والتنزيل وتشخيص الأعطال.", portalUrl,
+]];
+const labs = [...networkingLabs, ...session02Labs, ...ecosystemLabs];
+const labHref = ([key, , , href]) => href ?? `#labs/${key}`;
 const labRenderers = {...renderLab, ...renderDeploymentLab, ...renderEcosystemLab};
 const courses = [
   {id:"session-01", label:"الجلسة الأولى", number:"01",
@@ -32,7 +37,7 @@ const courses = [
     // Keep reading the existing key and the existing module indices.
     progressKey:"hyper-inside-training:v1:progress"},
   {id:"session-02", label:"الجلسة الثانية", number:"02",
-    lessons:deploymentModules, practice:deploymentPractice, labs:deploymentLabs,
+    lessons:deploymentModules, practice:deploymentPractice, labs:session02Labs,
     progressKey:"hyper-inside-training:v1:progress:session-02"},
   {id:"session-03", label:"الجلسة الثالثة", number:"03",
     lessons:ecosystemModules, practice:ecosystemPractice, labs:ecosystemLabs,
@@ -138,8 +143,8 @@ function session(course) {
 function labLinks(ids) {
   if(!ids.length) return "";
   return `<div class="lesson-labs"><strong>جرّب بالمختبر</strong><ul>${ids.map(id=>{
-    const [,title]=labs.find(([key])=>key===id);
-    return `<li><a href="#labs/${id}">${title}</a></li>`;
+    const lab=labs.find(([key])=>key===id);
+    return `<li><a href="${labHref(lab)}">${lab[1]}</a></li>`;
   }).join("")}</ul></div>`;
 }
 
@@ -204,8 +209,8 @@ function troubleshootingDiscussion() {
 function portalExercise() {
   return `<section class="lesson-outline" aria-labelledby="portal-exercise-title">
     <h2 id="portal-exercise-title">جرّب بوابة الملفات</h2><p>ابحث عن <bdi>Python</bdi> واتبع اقتراحاً. بدّل لغة الواجهة وافتح المجلد نفسه. جرّب تنزيل ملف من كل أرشيف، وبعدين بدّل حالة الإنترنت، وNAS الكورسات، والملف المفقود.</p>
-    <p><a class="button" href="./portal-training/" target="_blank" rel="noopener">افتح المحاكي بتبويب مستقل</a></p>
-    <iframe title="محاكي بوابة الملفات المحلية" src="./portal-training/" loading="lazy"
+    <p><a class="button" href="${portalUrl}" target="_blank" rel="noopener">افتح المحاكي بتبويب مستقل</a></p>
+    <iframe title="محاكي بوابة الملفات المحلية" src="${portalUrl}" loading="lazy"
       sandbox="allow-scripts allow-same-origin allow-downloads" referrerpolicy="no-referrer" class="portal-training-frame"></iframe>
   </section>`;
 }
@@ -232,11 +237,11 @@ function lesson(course,i) {
     </article></div>`;
 }
 function labPage(id) {
-  const selected=labs.find(([key])=>key===id);
-  return `${heading(selected?.[1] ?? "المختبرات التفاعلية",selected?.[2] ?? "جرّب على نموذج افتراضي وراقب أثر كل تغيير.","Interactive Labs")}
+  const selected=labs.find(([key, , , href])=>key===id&&!href);
+  return `${heading(selected?.[1] ?? "المختبرات التفاعلية",selected?.[2] ?? `${labs.length} مختبر تفاعلي. جرّب على نموذج افتراضي وراقب أثر كل تغيير.`,"Interactive Labs")}
     ${selected ? `<p><a href="#labs">كل المختبرات</a></p><section class="panel lab" id="lab" aria-label="${selected[1]}"></section>`
       : courses.map(course=>`<section class="lab-group"><h2>${course.label}</h2><div class="cards lab-cards">
-        ${course.labs.map(([key,title,intro])=>`<a href="#labs/${key}" class="card"><h3>${title}</h3><p>${intro}</p></a>`).join("")}</div></section>`).join("")}`;
+        ${course.labs.map(lab=>`<a href="${labHref(lab)}" class="card"><h3>${lab[1]}</h3><p>${lab[2]}</p></a>`).join("")}</div></section>`).join("")}`;
 }
 function glossary() {
   return `${heading("المصطلحات","ابحث بالعربي أو بالإنكليزي. كل مصطلح بيرجعك للوحدة اللي بتشرحه.","Glossary")}
@@ -346,7 +351,7 @@ function render(moveFocus) {
   }
   if(page==="labs") {
     main.innerHTML=labPage(child);
-    if(labs.some(([id])=>id===child)) labRenderers[child](main.querySelector("#lab"));
+    if(Object.hasOwn(labRenderers,child)) labRenderers[child](main.querySelector("#lab"));
   }
   if(page==="glossary") {
     main.innerHTML=glossary();
