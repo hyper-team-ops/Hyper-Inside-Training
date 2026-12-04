@@ -1,7 +1,8 @@
+import { portalImages, showStateImage } from "../lab-state-images.js";
 import { officeNetwork as office } from '../office-network.js';
-import { scenario, scenarioOptions, changeScenario, downloadSample } from './training.js';
+import { scenario, scenarioOptions, changeScenario, downloadSample } from './training.js?v=20261204-state-images';
 import { icon } from './icons.js';
-import { attribute, errorKey, esc, message as m, setMessage, t } from './i18n.js';
+import { attribute, errorKey, esc, message as m, setMessage, t } from './i18n.js?v=20261204-state-images';
 import { api, archiveCrumbs, archives, brand, crumbs, href, loading, pagination, retryButton,
   settings, state, url, wireSettings } from './ui.js';
 
@@ -267,8 +268,9 @@ async function loadFile() {
       ${download ? `<div class="detail-actions"><button type="button" id="download-link" class="button button-primary">${icon('download', 20)} ${m('trainingDownload')}</button></div>` : ''}
       <p class="muted" id="download-note" aria-live="polite">${m('trainingFileNote')}</p>`;
     node.querySelector('#download-link')?.addEventListener('click', () => {
-      downloadSample(file);
-      setMessage(document.querySelector('#download-note'), 'trainingDownloaded');
+      const completed=downloadSample(file);
+      setMessage(document.querySelector('#download-note'), completed?'trainingDownloaded':'trainingInterrupted');
+      showStateImage(document.querySelector('#portal-state-image'),portalImages[completed?'success':'interrupted']);
     });
   } catch (error) {
     node.innerHTML = state({ title: 'fileError', text: errorKey(error), icon: 'alert', error: true, action: retryButton() });
@@ -288,9 +290,11 @@ function trainingBanner() {
       <li><bdi>${office.programs}</bdi> ${m('trainingPrograms')}</li>
     </ul>
     <p role="status">${m('trainingTip_'+scenario)}</p>
+    <div id="portal-state-image" aria-live="polite" hidden></div>
   </aside>`;
 }
 app.innerHTML = header() + trainingBanner() + (activeArchive ? explorer(activeArchive) : route === 'search' ? resultsPage() : route === 'file' ? filePage() : home()) + footer();
+showStateImage(document.querySelector('#portal-state-image'),portalImages[scenario]);
 document.querySelector('#scenario').addEventListener('change', event=>changeScenario(event.target.value));
 setMessage(document.querySelector('#sync-time [data-i18n]'), 'trainingLocalCatalog');
 setMessage(document.querySelector('.connection [data-i18n]'), 'localPreview');

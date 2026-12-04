@@ -1,4 +1,11 @@
 export default {
+  "training_ethernet": "كبل Ethernet مفصول",
+  "training_programs": "NAS البرامج مو متاح",
+  "training_interrupted": "تنزيل متقطع",
+  "trainingTip_ethernet": "الرابط المحلي لجهازك مقطوع. جرّب البحث وشوف شو بتقدر توصله.",
+  "trainingTip_programs": "الفهرس شغّال. جرّب ملف برامج وملف كورسات وقارن.",
+  "trainingTip_interrupted": "افتح ملف واضغط محاكاة التنزيل. رح ينقطع النقل قبل النهاية.",
+  "trainingInterrupted": "انقطع التنزيل التدريبي قبل ما يكتمل.",
   "trainingOnly": "نسخة تدريبية · الأرشيف وهمي",
   "trainingScenario": "الحالة",
   "training_normal": "الوضع الطبيعي",

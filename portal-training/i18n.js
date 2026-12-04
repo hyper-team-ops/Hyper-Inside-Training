@@ -1,5 +1,5 @@
-import en from './locales/en.js';
-import ar from './locales/ar.js';
+import en from './locales/en.js?v=20261204-state-images';
+import ar from './locales/ar.js?v=20261204-state-images';
 
 const root = document.documentElement;
 const resources = { en, ar };

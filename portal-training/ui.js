@@ -1,6 +1,6 @@
 import { trainingApi } from './training.js';
 import { icon } from './icons.js';
-import { attribute, esc, localizePage, message, setAttributeMessage } from './i18n.js';
+import { attribute, esc, localizePage, message, setAttributeMessage } from './i18n.js?v=20261204-state-images';
 
 export const archives = ['courses', 'programs'];
 export const url = (path, parameters = {}) => {

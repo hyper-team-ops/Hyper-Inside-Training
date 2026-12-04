@@ -1,0 +1,8 @@
+.state-image { max-width:32rem; margin:.8rem 0; }
+.state-enlarge { display:block; padding:0; border:1px solid currentColor; border-radius:.6rem; width:100%; overflow:hidden; background:#242c34; cursor:zoom-in; }
+.state-enlarge img { display:block; width:100%; height:auto; }
+.state-image figcaption { margin-top:.4rem; }
+.state-dialog { max-width:min(94vw,75rem); max-height:94vh; padding:.7rem; border:1px solid currentColor; border-radius:.7rem; }
+.state-dialog .state-close { margin-bottom:.4rem; }
+.state-dialog img { display:block; max-width:100%; max-height:78vh; object-fit:contain; }
+.state-dialog::backdrop { background:#15191dde; }

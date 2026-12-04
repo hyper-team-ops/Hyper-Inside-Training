@@ -1,3 +1,4 @@
+import { pxeImages, showStateImage } from "./lab-state-images.js";
 export const deploymentLabs = [
   ["boot","محاكي BIOS وUEFI","جرّب ترتيب الإقلاع وخيار الإقلاع لمرة واحدة."],
   ["pxe","محاكي PXE وتثبيت Windows","تتبّع الإقلاع الشبكي واختار القسم بأمان."],
@@ -52,8 +53,8 @@ function boot(root) {
 }
 
 const pxeStages = [
-  ["link","رابط Ethernet إلى سويتش LAN","افحص كابل جهاز الطالب والرابط مع سويتش المكتب قبل الإقلاع."],
-  ["dhcp","عنوان DHCP من راوتر LAN","ما وصل عنوان على LAN المكتب. افحص الوصول من الطالب عبر السويتش إلى راوتر LAN."],
+  ["link","رابط Ethernet إلى TP-Link","افحص كابل جهاز الطالب والرابط مع سويتش المكتب قبل الإقلاع."],
+  ["dhcp","عنوان DHCP من D-Link","ما وصل عنوان على LAN المكتب. افحص الوصول من الطالب عبر السويتش إلى راوتر D-Link."],
   ["serva","معلومات Serva على اللابتوب","العنوان وصل، بس معلومات الإقلاع من لابتوب المكتب عبر السويتش مو متاحة."],
   ["tftp","ملف أولي عبر TFTP","المصدر معروف بس الملف الأولي ما وصل. راجع توفره ومسار الوصول إله."],
   ["setup","فتح مثبّت Windows","فتح المثبّت. راجع القرص والنسخة قبل أي تعديل."],
@@ -61,9 +62,14 @@ const pxeStages = [
 
 function pxe(root) {
   root.innerHTML=`<div class="controls">${select("pxe-fault","عطل تجريبي",[["ready","المسار سليم"],...pxeStages.slice(0,-1).map(([id,label])=>[id,label])])}</div>
-    <p class="note">محاكاة لـLAN السلكية. DHCP على راوتر LAN، وServa على لابتوب المكتب في الإعداد الموثّق سابقاً. المسار المحلي عبر سويتش LAN.</p>
+    <p class="note">محاكاة لـLAN السلكية. DHCP على D-Link، وServa على لابتوب المكتب في الإعداد الموثّق سابقاً. المسار المحلي عبر TP-Link.</p>
     <button type="button" class="primary" id="run-pxe">ابدأ PXE</button>
     <div id="pxe-result" class="callout lab-result" role="status"></div>
+    <div id="pxe-image" aria-live="polite" hidden></div>
+    <div class="actions">
+      <button type="button" id="pxe-select-boot" hidden>اختار تثبيت Windows من قائمة Serva</button>
+      <button type="button" id="pxe-show-partitions" hidden>كمّل لاختيار القسم بعد التحميل</button>
+    </div>
     <fieldset class="panel" id="installation" hidden><legend>قرار التثبيت على جهاز افتراضي</legend>
       <p class="note">التهيئة بتمحي إمكانية الوصول للملفات بالقسم الهدف. بالمكتب لازم تحدد القرص والقسم وتتحقق من نسخة مستقلة بإذن صاحب الجهاز.</p>
       <div class="controls">${select("target","القسم الافتراضي",[
@@ -74,21 +80,44 @@ function pxe(root) {
     </fieldset>`;
   const installation=byId(root,"installation");
   const decision=byId(root,"install-result");
-  byId(root,"pxe-fault").addEventListener("change",()=>{
+  const bootChoice=byId(root,"pxe-select-boot");
+  const partitions=byId(root,"pxe-show-partitions");
+  const image=stage=>showStateImage(byId(root,"pxe-image"),pxeImages[stage]);
+  const resetStage=()=>{
+    bootChoice.hidden=true;
+    partitions.hidden=true;
     installation.hidden=true;
+  };
+  byId(root,"pxe-fault").addEventListener("change",event=>{
+    resetStage();
+    image(event.target.value);
     byId(root,"pxe-result").textContent="ابدأ محاولة جديدة لتطبيق الحالة المختارة.";
   });
   byId(root,"run-pxe").addEventListener("click",()=>{
     const fault=byId(root,"pxe-fault").value;
     const failed=pxeStages.findIndex(([id])=>id===fault);
     byId(root,"pxe-result").innerHTML=`<ol class="ordered-diagram">${pxeStages.map(([,label,explanation],i)=>{
-      const state=failed===i?["off","توقف",explanation]:failed>=0&&i>failed?["","لم تُختبر",""]:["ok","نجحت",i===4?explanation:""];
+      const state=failed===i?["off","توقف",explanation]:failed>=0&&i>failed?["","لم تُختبر",""]:i===4?["","بانتظار الاختيار","تابع من قائمة Serva حتى توصل للمثبّت."]:["ok","نجحت",""];
       return `<li><strong>${label}</strong> <b class="${state[0]}">${state[1]}</b> ${state[2]}</li>`;
     }).join("")}</ol>`;
     decision.textContent="";
     byId(root,"target").value="none";
     byId(root,"verified-copy").checked=false;
-    installation.hidden=failed>=0;
+    resetStage();
+    bootChoice.hidden=failed>=0;
+    image(failed>=0?fault:"menu");
+  });
+  bootChoice.addEventListener("click",()=>{
+    bootChoice.hidden=true;
+    partitions.hidden=false;
+    byId(root,"pxe-result").querySelector("li:last-child b").textContent="عم يتحمّل";
+    image("loading");
+  });
+  partitions.addEventListener("click",()=>{
+    partitions.hidden=true;
+    installation.hidden=false;
+    byId(root,"pxe-result").querySelector("li:last-child b").textContent="فتح المثبّت";
+    image("partition");
   });
   byId(root,"run-install").addEventListener("click",()=>{
     const target=byId(root,"target").value;

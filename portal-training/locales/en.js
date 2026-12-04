@@ -1,4 +1,11 @@
 export default {
+  "training_ethernet": "Ethernet disconnected",
+  "training_programs": "Programs NAS unavailable",
+  "training_interrupted": "Interrupted download",
+  "trainingTip_ethernet": "This device has no local link. Try searching to see the effect.",
+  "trainingTip_programs": "The index still works. Compare a program with a course download.",
+  "trainingTip_interrupted": "Open a file and try a simulated download. The transfer will stop early.",
+  "trainingInterrupted": "The simulated download stopped before completion.",
   "trainingOnly": "Training only · Synthetic archive",
   "trainingScenario": "Scenario",
   "training_normal": "Normal operation",

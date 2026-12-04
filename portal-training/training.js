@@ -1,6 +1,6 @@
 import { officeNetwork as office } from '../office-network.js';
 
-const scenarios = ['normal', 'internet', 'courses', 'missing'];
+const scenarios = ['normal', 'ethernet', 'internet', 'courses', 'programs', 'missing', 'interrupted'];
 const scenarioKey = 'hyper-inside-training:portal:scenario';
 export const scenario = (() => {
   try {
@@ -39,9 +39,9 @@ for (const item of catalog) {
 const entries = [...folders.values(), ...catalog];
 const fold = value => String(value ?? '').normalize('NFKC').trim().toLowerCase();
 const target = (archive,path) => './?'+new URLSearchParams({view:'file',archive,path});
-const coursesOffline = archive => archive==='courses' && scenario==='courses';
+const archiveOffline = archive => archive===scenario && ['courses','programs'].includes(archive);
 function availability(item) {
-  if (coursesOffline(item.archive)) return 'offline';
+  if (archiveOffline(item.archive)) return 'offline';
   if (item.id===1 && scenario==='missing') return 'missing';
   return 'available';
 }
@@ -68,6 +68,7 @@ export async function trainingApi(request, {signal}={}) {
   const page=Math.max(1,Number(p.get('page'))||1);
   const pageSize=20;
   const paginate=(key,rows)=>({[key]:rows.slice((page-1)*pageSize,page*pageSize),page,pageSize,total:rows.length});
+  if (scenario==='ethernet') throw error('network_error');
   if (pathname==='/api/status') return {demo:true};
   if (pathname==='/api/search/suggestions') {
     return {suggestions:[...new Set(scoped(archive,p.get('folder')).filter(item=>matches(item,p.get('q'))).map(item=>item.name))].slice(0,6)};
@@ -77,7 +78,7 @@ export async function trainingApi(request, {signal}={}) {
   }
   if (pathname==='/api/browse') {
     const inFolder=scoped(archive,path).filter(item=>item.path.split('/').slice(0,-1).join('/')===path);
-    return {...paginate('entries',inFolder.filter(item=>item.kind==='folder'||availability(item)==='available').map(describe)),nasOffline:coursesOffline(archive)};
+    return {...paginate('entries',inFolder.filter(item=>item.kind==='folder'||availability(item)==='available').map(describe)),nasOffline:archiveOffline(archive)};
   }
   if (pathname==='/api/file') {
     const item=catalog.find(candidate=>candidate.archive===archive&&candidate.path===path);
@@ -88,6 +89,7 @@ export async function trainingApi(request, {signal}={}) {
 }
 
 export function downloadSample(file) {
+  if (scenario==='interrupted') return false;
   const server=file.archive==='courses'?office.courses:office.programs;
   const blob=new Blob([`HyperTeam • SIMULATION ONLY\n${file.path}\nSimulated direct HTTP download from ${server}.\n`],{type:'text/plain;charset=utf-8'});
   const objectUrl=URL.createObjectURL(blob);
@@ -96,4 +98,5 @@ export function downloadSample(file) {
   link.download='training - '+file.name;
   link.click();
   setTimeout(()=>URL.revokeObjectURL(objectUrl),1000);
+  return true;
 }
