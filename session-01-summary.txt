@@ -1,4 +1,4 @@
-Hyper Inside Training
+Hyper Internal Training
 الجلسة الأولى — البنية التحتية والشبكات
 
 1. الأساسيات

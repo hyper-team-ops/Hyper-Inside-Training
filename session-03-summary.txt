@@ -1,4 +1,4 @@
-Hyper Inside Training
+Hyper Internal Training
 الجلسة الثالثة — الخدمات الرقمية والأتمتة والأمان
 
 1. البرمجيات: Frontend للتفاعل، Backend لمعالجة الطلب، وخادم Web للرد على HTTP. GitHub Pages يقدّم ملفات ثابتة؛ التفاعل ممكن يصير بالمتصفح. خدمات LAN والسحابة إلها تبعيات مختلفة.

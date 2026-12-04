@@ -1,4 +1,4 @@
-Hyper Inside Training
+Hyper Internal Training
 الجلسة الثانية — التجهيز والأرشفة
 
 أ. الإقلاع: BIOS أو UEFI يهيّئ العتاد ويعمل POST أولاً، ثم يختار هدف الإقلاع ويحمّل برنامج الإقلاع منه. Boot menu لمرة، وBoot order افتراضي. Secure Boot يتحقق من محمّل الإقلاع وفق السياسة.

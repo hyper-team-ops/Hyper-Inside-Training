@@ -1,4 +1,4 @@
-import {learnerLessons} from "./learner-content.js";
+import {learnerLessons} from "./learner-content.js?v=20261204-internal";
 import {networkPractice} from "./network-practice.js";
 import {modules, practice} from "./content.js";
 import {labs as networkingLabs, renderLab} from "./labs.js";
@@ -117,7 +117,7 @@ function home() {
   const resume=completed.size>0 && next>=0;
   const start=resume ? `${course.id}/module-${next+1}` : course.id;
   return `<section class="hero"><div>
-      <p class="eyebrow" lang="en" dir="ltr">Hyper Inside Training</p>
+      <p class="eyebrow" lang="en" dir="ltr">Hyper Internal Training</p>
       <h1>كيف بتشتغل<br>تقنيات <span>HyperTeam</span>؟</h1>
       <p>تتبّع تنزيلاً من المتصفح للأرشيف، وافهم شو بيصير بالشبكة والتخزين وقت شي يعطّل.</p>
       <div class="actions">${link(start,`${resume ? "كمّل" : "افتح"} ${course.label}`,true)}${link("labs","جرّب المختبرات")}</div>
@@ -283,7 +283,7 @@ function render(moveFocus) {
   const page=sections.some(([id])=>id===section)?section:"home";
   const course=courses.find(item=>item.id===page);
   const label=sections.find(([id])=>id===page)[1];
-  document.title=`${label} · Hyper Inside Training`;
+  document.title=`${label} · Hyper Internal Training`;
   navigation.innerHTML=sections.map(([id,title])=>`<a href="#${id}" ${id===page?'aria-current="page"':""}>${title}</a>`).join("");
   if(page==="home") main.innerHTML=home();
   if(course) {
