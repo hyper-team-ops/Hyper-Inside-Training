@@ -260,6 +260,7 @@ function officialAssessment(course) {
   return `<section class="callout" aria-label="التقييم الرسمي">
     <strong>${course===finalReview ? "التقييم الرسمي الشامل" : `التقييم الرسمي · ${course.label}`}</strong>
     <p>التقدّم بالوحدات بينحفظ بهالمتصفح. نتائج النموذج الرسمي بتنحفظ عند الإدارة.</p>
+    <p>اكتب اسمك الثلاثي واستخدم نفس البريد الإلكتروني بالتقييمات الأربعة. فيك تجاوب بدون تسجيل دخول إلى Google.</p>
     ${url ? `<p><a href="${url}" rel="noopener noreferrer" target="_blank">افتح نموذج التقييم الرسمي (نافذة جديدة)</a></p>`
       : "<p>الرابط بيظهر بعد موافقة الإدارة.</p>"}</section>`;
 }
