@@ -1,4 +1,5 @@
 import { portalImages, showStateImage } from "../lab-state-images.js";
+import { officeReferences } from "../office-photos.js";
 import { officeNetwork as office } from '../office-network.js';
 import { scenario, scenarioOptions, changeScenario, downloadSample } from './training.js?v=20261204-state-images';
 import { icon } from './icons.js';
@@ -290,6 +291,7 @@ function trainingBanner() {
       <li><bdi>${office.programs}</bdi> ${m('trainingPrograms')}</li>
     </ul>
     <p role="status">${m('trainingTip_'+scenario)}</p>
+    <details class="office-portal"><summary data-office-title></summary><div data-office-references></div></details>
     <div id="portal-state-image" aria-live="polite" hidden></div>
   </aside>`;
 }
@@ -300,7 +302,16 @@ setMessage(document.querySelector('#sync-time [data-i18n]'), 'trainingLocalCatal
 setMessage(document.querySelector('.connection [data-i18n]'), 'localPreview');
 wireSearchSuggestions();
 wireSettings();
+function renderOfficeReferences() {
+  const language=document.documentElement.lang.startsWith("ar")?"ar":"en";
+  document.querySelector("[data-office-title]").textContent=language==="ar"?"شوف أجهزة البوابة بالمكتب":"See the office devices";
+  document.querySelector("[data-office-references]").innerHTML=officeReferences(["laptop","courses","programs"],language);
+  const failed={courses:"courses",programs:"programs"}[scenario];
+  document.querySelector(`[data-office-role="${failed}"]`)?.classList.add("office-fault");
+}
+renderOfficeReferences();
 document.addEventListener('portal-preferences', () => {
+  renderOfficeReferences();
   for (const option of document.querySelectorAll('#scenario option')) option.textContent=t('training_'+option.value);
 });
 if (activeArchive) void loadExplorer(activeArchive);

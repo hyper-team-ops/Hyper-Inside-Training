@@ -208,3 +208,40 @@ textarea{width:100%;min-width:0;resize:vertical;font:inherit;background:var(--su
 .orders-expanded .orders-frame{height:auto;min-height:0;flex:1}
 
 .portal-training-frame { display:block; width:100%; min-height:36rem; height:min(76vh,49rem); border:1px solid currentColor; border-radius:.85rem; background:var(--paper,#fff); }
+
+.office-view-toggle,.office-key,.office-status-key{display:flex;flex-wrap:wrap;gap:.45rem;margin-block:.6rem}
+.office-view-toggle button[aria-pressed=true],.office-key button[aria-pressed=true]{background:var(--gold);color:var(--slate)}
+.office-view-toggle bdi{font-size:.77em;margin-inline-start:.35em}
+.office-map{position:relative;max-width:760px;margin:1rem auto .5rem;direction:ltr}
+.office-map>img{display:block;width:100%;height:auto;border-radius:.55rem}
+.office-map>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.office-map line,.office-map circle{stroke:#f7e8d2;stroke-width:1.75;vector-effect:non-scaling-stroke;fill:#2b3439}
+.office-map line.on-path{stroke:#e2a425;stroke-width:3}
+.office-map .office-spot{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:32px;height:32px;
+  min-height:32px;padding:0;display:grid;place-items:center;border:2px solid #f7e8d2;border-radius:50%;background:#2b3439;color:#fff;box-shadow:0 1px 5px #000b}
+.office-map .office-spot[aria-pressed=true]{background:#e2a425;color:#2b3439}
+.office-key button{font-size:.84rem;padding:.24rem .52rem}
+.office-key button span{font-weight:800}
+.office-logical{aspect-ratio:1.7;min-height:320px}
+.office-device-info{display:flex;align-items:center;gap:1rem}
+.office-device-info h3{margin-block:0 .25rem}
+.office-device-info h3 bdi,.office-device-info small{display:block}
+.office-device-info p{margin-block:.22rem}
+.office-device-photo{width:clamp(78px,27%,205px);height:124px;object-fit:contain;background:#fff;border-radius:.4rem}
+.office-status-key span{border-inline-start:4px solid;padding-inline:.35rem}
+.office-status-key .fault-key{border-color:#b63830}.office-status-key .affected-key{border-color:#d27728}
+.office-status-key .path-key{border-color:#e2a425}
+.office-key button.on-path,.office-map .office-spot.on-path{border-color:#e2a425}
+#lab button[data-condition="fault"]{outline:2px solid #c33b32;outline-offset:1px}
+#lab button[data-condition="affected"]{outline:2px dashed #d27728;outline-offset:1px}
+.office-references{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.5rem}
+.office-references figure{margin:0;padding:.48rem;border:1px solid var(--border,#ded2c0);border-radius:.45rem}
+.office-references img{display:block;width:100%;height:76px;object-fit:contain;border-radius:.28rem;background:white}
+.office-references figcaption{line-height:1.5;margin-top:.3rem}
+.office-references figcaption>*{display:block}
+.office-address{font-size:.8rem}
+@media(max-width:420px){.office-map .office-spot{width:26px;height:26px;min-height:26px}.office-logical button{height:auto;min-height:2.4rem}}
+.office-pxe{margin-block:1rem}
+.office-pxe summary{cursor:pointer;font-weight:700}
+.office-references{margin-block:.65rem}
+.office-references .office-fault{outline:2px solid #c33b32}

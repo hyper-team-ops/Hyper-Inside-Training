@@ -1,9 +1,9 @@
 import {learnerLessons} from "./learner-content.js?v=20261205-pedagogy";
 import {modules, practice} from "./content.js";
-import {labs as networkingLabs, renderLab} from "./labs.js";
+import {labs as networkingLabs, renderLab} from "./labs.js?v=20261205-physical";
 import {networkingNotes} from "./networking-notes.js";
 import {deploymentModules, deploymentPractice} from "./deployment.js?v=20261204-state-images";
-import {deploymentLabs, renderDeploymentLab} from "./deployment-labs.js?v=20261204-state-images";
+import {deploymentLabs, renderDeploymentLab} from "./deployment-labs.js?v=20261205-physical";
 import {officeNetwork as office, portalAddress} from "./office-network.js";
 import {ecosystemModules, ecosystemPractice, finalPractice} from "./ecosystem.js";
 import {ecosystemLabs, renderEcosystemLab} from "./ecosystem-labs.js";

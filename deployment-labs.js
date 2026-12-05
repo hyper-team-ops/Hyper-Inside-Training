@@ -1,3 +1,4 @@
+import { officeReferences } from "./office-photos.js";
 import { pxeImages, showStateImage } from "./lab-state-images.js";
 export const deploymentLabs = [
   ["boot","محاكي BIOS وUEFI","جرّب ترتيب الإقلاع وخيار الإقلاع لمرة واحدة."],
@@ -63,6 +64,9 @@ const pxeStages = [
 function pxe(root) {
   root.innerHTML=`<div class="controls">${select("pxe-fault","عطل تجريبي",[["ready","المسار سليم"],...pxeStages.slice(0,-1).map(([id,label])=>[id,label])])}</div>
     <p class="note">محاكاة لـLAN السلكية. DHCP على D-Link، وServa على لابتوب المكتب في الإعداد الموثّق سابقاً. المسار المحلي عبر TP-Link.</p>
+    <details class="office-pxe"><summary>شوف الأجهزة على مسار PXE</summary>
+      ${officeReferences(["student1","switch","router","laptop"])}
+    </details>
     <button type="button" class="primary" id="run-pxe">ابدأ PXE</button>
     <div id="pxe-result" class="callout lab-result" role="status"></div>
     <div id="pxe-image" aria-live="polite" hidden></div>
@@ -82,7 +86,13 @@ function pxe(root) {
   const decision=byId(root,"install-result");
   const bootChoice=byId(root,"pxe-select-boot");
   const partitions=byId(root,"pxe-show-partitions");
-  const image=stage=>showStateImage(byId(root,"pxe-image"),pxeImages[stage]);
+  const image=stage=>{
+    showStateImage(byId(root,"pxe-image"),pxeImages[stage]);
+    const affected={link:"student1",dhcp:"router",server:"laptop",tftp:"laptop"}[stage];
+    for (const figure of root.querySelectorAll("[data-office-role]")) {
+      figure.classList.toggle("office-fault",figure.dataset.officeRole===affected);
+    }
+  };
   const resetStage=()=>{
     bootChoice.hidden=true;
     partitions.hidden=true;

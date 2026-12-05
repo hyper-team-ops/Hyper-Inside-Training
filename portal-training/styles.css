@@ -448,3 +448,13 @@ progress::-moz-progress-bar { background: var(--progress-fill); border-radius: 9
 .training-path { display:flex; flex-wrap:wrap; margin:.6rem 0; gap:.5rem; padding:0; list-style:none; }
 .training-path li { flex:1 1 11rem; border:1px solid var(--gold); border-radius:.5rem; padding:.4rem .65rem; }
 .training-path bdi { display:block; font-weight:700; }
+
+.office-portal{margin-block:.65rem}
+.office-portal summary{cursor:pointer;font-weight:700}
+.office-portal .office-references{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.5rem;margin-block:.6rem}
+.office-portal figure{margin:0;padding:.48rem;border:1px solid #bba98b;border-radius:.45rem}
+.office-portal figure.office-fault{outline:2px solid #c33b32}
+.office-portal img{display:block;width:100%;height:76px;object-fit:contain;background:white;border-radius:.28rem}
+.office-portal figcaption{line-height:1.55;margin-top:.3rem}
+.office-portal figcaption>*{display:block}
+.office-portal .office-address{font-size:.8rem}

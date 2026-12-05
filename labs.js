@@ -1,4 +1,5 @@
-import {officeNetwork as office, portalAddress} from "./office-network.js";
+import {officeNetwork as office} from "./office-network.js";
+import {officeDevices, photoURL} from "./office-photos.js";
 
 export const labs = [
   ["network", "شبكة المكتب", "تتبّع الطلَب بين الأجهزة وجرّب الأعطال."],
@@ -9,28 +10,58 @@ export const labs = [
 
 const options = (items) => items.map(([value, label]) => `<option value="${value}">${label}</option>`).join("");
 
-const devices = [
-  ["university", "راوتر الجامعة", `راوتر الجامعة على شبكة ${office.university}. منها بيجي المسار الصاعد للمكتب.`],
-  ["ap", "Netgear AP", "على المسار الصاعد بين راوتر الجامعة وراوتر D-Link. الوصلتان Ethernet."],
-  ["router", "D-Link", `الطرف الصاعد نحو الجامعة هو WAN بالنسبة للمكتب. عنوان بوابة الطرف المحلي ${office.gateway}، وطلاب المكتب بياخدوا الإعدادات عبر DHCP.`],
-  ["switch", "TP-Link", "سويتش Gigabit. بيربط اللابتوب والخادمين والطلاب ضمن شبكة المكتب عبر Ethernet."],
-  ["student", "جهاز الطالب", `المتصفح عميل البحث والتنزيل. إعداد IPv4 عبر DHCP ضمن ${office.lan} بقناع ${office.mask}.`],
-  ["laptop", "لابتوب المكتب", `عنوانه ${office.laptop}، وبيشغّل الواجهة وفهرس البحث على ${portalAddress}.`],
-  ["courses", "NAS الكورسات", `عنوانه ${office.courses}، وبيخدم تنزيلات الكورسات مباشرة عبر HTTP للقراءة فقط.`],
-  ["programs", "NAS البرامج", `عنوانه ${office.programs}، وبيخدم تنزيلات البرامج مباشرة عبر HTTP للقراءة فقط.`],
-  ["internet", "الإنترنت", "مسار الخدمات الخارجية. الطلبات ضمن LAN بتروح عبر السويتش مباشرة."],
-  ["zt", "ZeroTier", "مسار افتراضي للإدارة عن بعد ضمن نموذج المحاكاة."],
-];
+const students = ["student1", "student2", "student3", "student4"];
+const devices = {
+  university: {ar:"راوتر الجامعة", en:"University Router", ip:office.university,
+    ipLabel:"نطاق الجامعة", role:"منه بيجي المسار الصاعد للمكتب."},
+  ...officeDevices,
+  internet: {ar:"الإنترنت", en:"Internet", role:"الخدمات الخارجية فوق شبكة الجامعة."},
+  zt: {ar:"ZeroTier", en:"ZeroTier", role:"مسار افتراضي للإدارة عن بعد ضمن نموذج المحاكاة."},
+};
 const links = [
   ["university", "ap"], ["ap", "router"], ["router", "switch"],
-  ["switch", "student"], ["switch", "laptop"], ["switch", "courses"], ["switch", "programs"],
+  ...["laptop","courses","programs",...students].map(device=>["switch",device]),
   ["university", "internet", "external"], ["internet", "zt", "external"],
 ];
 const coordinates = {
-  zt:[95,64], internet:[285,64], university:[475,64], ap:[665,64],
-  router:[665,190], switch:[380,190],
-  student:[95,315], laptop:[285,315], courses:[475,315], programs:[665,315],
+  zt:[91,50], internet:[283,50], university:[475,50], ap:[665,50],
+  router:[665,145], switch:[379,150],
+  laptop:[91,266], courses:[281,266], programs:[471,266],
+  student1:[665,266], student2:[665,392], student3:[471,392], student4:[281,392],
 };
+// Coordinates are percentages in the cropped clean photo, with leader lines to each location.
+const spots = {
+  laptop:[9,59,12,76], courses:[23,44,24,63], programs:[35,53,27,66],
+  switch:[44,26,52,43], router:[59,30,57,49], ap:[69,42,61,46],
+  student1:[47,83,48,62], student2:[66,77,65,57],
+  student3:[79,67,70,56], student4:[91,58,77,59],
+};
+const affectedDevices = {
+  internet:{internet:"fault",router:"affected"},
+  uplink:{ap:"fault",router:"affected",internet:"affected"},
+  nas:{courses:"fault"}, switch:{switch:"fault", ...Object.fromEntries(students.map(id=>[id,"affected"])),
+    laptop:"affected",courses:"affected",programs:"affected"},
+  dhcp:{router:"fault"}, conflict:{}, zt:{zt:"fault"}, normal:{},
+};
+const label = id => devices[id].ar + (devices[id].number ? ` ${devices[id].number}` : "");
+function physicalView() {
+  return `<figure class="office-map" aria-label="صورة تفاعلية لمكتب HyperTeam">
+    <img src="${photoURL("overview")}" width="906" height="625" alt="مكتب HyperTeam ومواقع الأجهزة ووصلات الطلاب">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${Object.entries(spots).map(([id,[x,y,tx,ty]])=>
+      `<line data-leader="${id}" x1="${x}" y1="${y}" x2="${tx}" y2="${ty}"/><circle cx="${tx}" cy="${ty}" r=".65"/>`).join("")}</svg>
+    ${Object.entries(spots).map(([id,[x,y]],i)=>`<button type="button" class="office-spot" data-device="${id}"
+      aria-label="${label(id)}" title="${label(id)}" style="--x:${x}%;--y:${y}%">${i+1}</button>`).join("")}
+  </figure>
+  <div class="office-key" aria-label="مفتاح صورة المكتب">${Object.keys(spots).map((id,i)=>
+    `<button type="button" data-device="${id}"><span>${i+1}</span> ${label(id)}</button>`).join("")}</div>
+  <p class="note">مكان السويتش تقريبي لأنه مخفي. في وصلة طالب عند الطاولة الأولى وثلاث وصلات عند الطاولة التانية.</p>`;
+}
+function deviceInfo(d) {
+  return `${d.photo?`<img src="${photoURL(d.photo)}" alt="" class="office-device-photo">`:""}
+    <div><h3>${d.ar}${d.number?` <span>${d.number}</span>`:""} <bdi dir="ltr" lang="en">${d.en}</bdi></h3>
+    ${d.ip?`<p><strong>${d.ipLabel??"العنوان"}</strong> <bdi dir="auto">${d.ip}</bdi></p>`:""}
+    <p>${d.role}</p>${d.credit?`<small>${d.credit}</small>`:""}</div>`;
+}
 const flows = {
   search: ["student","switch","laptop"],
   course: ["student","switch","courses"],
@@ -66,18 +97,25 @@ function network(root) {
       <label>مسار البيانات <select id="flow">${options([...services,["lease","طلب إعداد DHCP"]])}</select></label>
       <label id="lease-field" hidden>إعداد جهاز الطالب <select id="lease"><option value="new">جهاز جديد بدون عقد</option><option value="valid">عقد ساري أو عنوان ثابت صحيح</option></select></label>
     </div>
-    <figure class="network-map" aria-label="رسم توضيحي تفاعلي لشبكة المكتب">
-      <svg viewBox="0 0 760 370" aria-hidden="true" preserveAspectRatio="none">${linkSvg}</svg>
-      ${devices.map(([id,label]) => {
-        const [x,y] = coordinates[id];
-        return `<button type="button" data-device="${id}" style="--x:${x/760*100}%;--y:${y/370*100}%">${label}</button>`;
-      }).join("")}
-    </figure>
-    <p class="note">الخطوط المتصلة بين أجهزة المكتب والجامعة هي Ethernet. الخطوط المتقطّعة خارج هالمسار بتوضح الاتصال الخارجي وZeroTier. اختار أي جهاز لتشوف دوره وعنوانه المعروف.</p>
-    <p id="device-info" class="callout" aria-live="polite"></p>
+    <div class="office-view-toggle" role="group" aria-label="طريقة عرض الشبكة">
+      <button type="button" data-view="physical" aria-pressed="true">العرض الفيزيائي <bdi dir="ltr" lang="en">Physical View</bdi></button>
+      <button type="button" data-view="logical" aria-pressed="false">العرض المنطقي <bdi dir="ltr" lang="en">Logical View</bdi></button>
+    </div>
+    <div data-office-view="physical">${physicalView()}</div>
+    <div data-office-view="logical" hidden>
+      <figure class="network-map office-logical" aria-label="رسم توضيحي تفاعلي لشبكة المكتب">
+        <svg viewBox="0 0 760 448" aria-hidden="true" preserveAspectRatio="none">${linkSvg}</svg>
+        ${Object.entries(coordinates).map(([id,[x,y]])=>`<button type="button" data-device="${id}" style="--x:${x/760*100}%;--y:${y/448*100}%">${label(id)}</button>`).join("")}
+      </figure>
+      <p class="note">الخطوط المتصلة بين أجهزة المكتب والجامعة هي Ethernet. الخطوط المتقطّعة بتوضح الاتصال الخارجي وZeroTier.</p>
+    </div>
+    <p class="note office-status-key"><span class="fault-key">عطل</span><span class="affected-key">متأثّر</span><span class="path-key">مسار البيانات</span></p>
+    <section id="device-info" class="callout office-device-info" aria-live="polite"></section>
     <div id="network-result" aria-live="polite"></div>`;
   const controls = root.querySelector(".controls");
-  let selected = "student";
+  let selected = "student1", studentDevice = selected;
+  const info = root.querySelector("#device-info");
+  info.innerHTML = deviceInfo(devices[selected]);
   function update() {
     const outage = controls.querySelector("#outage").value;
     const flow = controls.querySelector("#flow").value;
@@ -87,7 +125,9 @@ function network(root) {
     const studentFlows = ["search","course","program","web"];
     const blocked = outage === "dhcp" && lease === "new" ? studentFlows : unavailable;
     const intermittent = outage === "conflict" ? studentFlows : [];
-    const path = flows[flow];
+    const path = flows[flow].map(device=>device==="student"?studentDevice:device);
+    const conditions = {...affectedDevices[outage]};
+    if (outage==="conflict" || (outage==="dhcp" && lease==="new")) conditions[studentDevice]="affected";
     const affected = flow === "lease"
       ? ["dhcp","switch"].includes(outage)
       : blocked.includes(flow) || intermittent.includes(flow);
@@ -105,7 +145,14 @@ function network(root) {
     }
     for (const button of root.querySelectorAll("[data-device]")) {
       button.setAttribute("aria-pressed", String(button.dataset.device === selected));
-      button.classList.toggle("on-path", path.includes(button.dataset.device));
+      const id = button.dataset.device;
+      button.classList.toggle("on-path", path.includes(id));
+      button.dataset.condition = conditions[id] ?? "";
+      const status = conditions[id]==="fault"?"، فيه عطل":conditions[id]==="affected"?"، متأثّر":"";
+      button.setAttribute("aria-label", label(id)+status);
+    }
+    for (const leader of root.querySelectorAll("[data-leader]")) {
+      leader.classList.toggle("on-path", path.includes(leader.dataset.leader));
     }
     const leaseResult = flow === "lease"
       ? (affected ? "طلب العنوان ما وصل أو ما إله ردّ." : "طلب العنوان بيوصل لراوتر المكتب عبر السويتش.")
@@ -116,14 +163,20 @@ function network(root) {
     }).join("")}</ul>`;
   }
   root.addEventListener("click", (event) => {
+    const view = event.target.closest("[data-view]")?.dataset.view;
+    if (view) {
+      for (const panel of root.querySelectorAll("[data-office-view]")) panel.hidden = panel.dataset.officeView !== view;
+      for (const button of root.querySelectorAll("[data-view]")) button.setAttribute("aria-pressed", String(button.dataset.view === view));
+    }
     const id = event.target.closest("[data-device]")?.dataset.device;
     if (!id) return;
     selected = id;
-    root.querySelector("#device-info").textContent = devices.find(([key]) => key === id)[2];
+    if (students.includes(id)) studentDevice = id;
+    info.innerHTML = deviceInfo(devices[id]);
     update();
   });
   controls.addEventListener("change", update);
-  root.querySelector('[data-device="student"]').click();
+  update();
 }
 
 export const raidLevels = {
